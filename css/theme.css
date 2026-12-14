@@ -1,0 +1,41 @@
+/* Colores, radios y medidas. El diseño oficial se ajusta desde aquí. */
+:root {
+  --bg-main: #07080a;
+  --bg-surface: #14161b;
+  --bg-surface-hover: #1b1e25;
+  --accent-blue: #188cff;
+  --text-primary: #f5f7fa;
+  --text-secondary: #8c919c;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
+  --radius-pill: 999px;
+
+  --cover-color-1: #173778;
+  --cover-color-2: #0b1938;
+  --cover-accent: #2b6ef2;
+  --np-bg-main: #1b43a8;
+  --np-bg-secondary: #122d73;
+  --np-fg: #ffffff;
+  --np-fg-muted: rgba(255, 255, 255, 0.72);
+  --np-track-bg: rgba(255, 255, 255, 0.24);
+
+  --sidebar-collapsed: 56px;
+  --sidebar-expanded: 188px;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lark-app.theme-light {
+  --bg-main: #f4f6fa;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #e9eef6;
+  --text-primary: #141821;
+  --text-secondary: #5c6575;
+}
+
+.lark-app.theme-light .top-header {
+  background-color: rgba(244, 246, 250, 0.9);
+}
+

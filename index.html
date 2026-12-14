@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lark Player</title>
+  <link rel="icon" type="image/png" href="assets/app_icon.png" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="lark-app" id="larkApp">
+    <header class="top-header">
+      <div class="brand"><img src="assets/app_icon.png" alt="" width="32" height="32" class="brand-icon-png" /><span class="brand-name">Lark Player</span></div>
+      <input type="search" id="searchInput" class="search-input" data-i18n-placeholder="search" />
+      <div class="header-actions">
+        <input type="file" id="fileInput" accept="audio/*,video/*,.lrc,.flac,.mkv" multiple hidden />
+        <input type="file" id="folderInput" webkitdirectory multiple hidden />
+        <input type="file" id="lrcInput" accept=".lrc,.txt" hidden />
+        <button class="icon-btn" id="addFilesBtn" type="button" data-i18n-title="add_files"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="icon-btn" id="addFolderBtn" type="button" data-i18n-title="add_folder"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3zM12 11v5M9.5 13.5h5"/></svg></button>
+        <button class="icon-btn" id="settingsBtn" type="button" data-i18n-title="settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></svg></button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar"><nav class="sidebar-nav">
+        <button class="cat-item active" data-category="songs" data-i18n-title="songs" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg><span data-i18n="songs"></span></button>
+        <button class="cat-item" data-category="videos" data-i18n-title="videos" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span data-i18n="videos"></span></button>
+        <button class="cat-item" data-category="favorites" data-i18n-title="favorites" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg><span data-i18n="favorites"></span></button>
+        <button class="cat-item" data-category="playlists" data-i18n-title="playlists" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h12M3 11h12M3 16h8M17 17V8l4 2M17 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"/></svg><span data-i18n="playlists"></span></button>
+        <button class="cat-item" data-category="folders" data-i18n-title="folders" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h6l2 2h10v12H3z"/></svg><span data-i18n="folders"></span></button>
+      </nav></aside>
+
+      <main class="content-area">
+        <div class="section-header">
+          <button class="text-btn is-hidden" id="sectionBackBtn" type="button">‹ <span data-i18n="back"></span></button>
+          <h1 class="section-title" id="sectionTitle"></h1>
+          <span class="track-counter" id="trackCounter"></span>
+          <span class="spacer"></span>
+          <button class="text-btn is-hidden" id="newListBtn" type="button">＋ <span data-i18n="new_list"></span></button>
+          <button class="text-btn is-hidden" id="deleteListBtn" type="button" data-i18n="delete_list"></button>
+        </div>
+        <div class="list-head" id="listHead">
+          <span></span><button type="button" data-sort="title" data-i18n="title"></button><button type="button" data-sort="album" data-i18n="album"></button><button type="button" data-sort="duration" data-i18n="duration"></button><span></span>
+        </div>
+        <div class="song-list" id="playlist"></div>
+      </main>
+    </div>
+
+    <footer class="player-bar" id="miniPlayer">
+      <button class="bar-track" id="openNowPlayingBtn" type="button" data-i18n-title="now_playing">
+        <span class="mini-cover" id="miniCover">♪</span>
+        <span class="mini-meta"><span class="mini-title" id="trackTitle"></span><span class="mini-artist" id="trackArtist"></span></span>
+      </button>
+      <div class="bar-center">
+        <div class="bar-controls">
+          <button class="mini-btn toggle" id="shuffleBtn" type="button" data-i18n-title="shuffle"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+          <button class="mini-btn" id="prevBtn" type="button" data-i18n-title="previous"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
+          <button class="mini-btn play" id="playPauseBtn" type="button" data-i18n-title="play"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+          <button class="mini-btn" id="nextBtn" type="button" data-i18n-title="next"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M6 18l8.5-6L6 6v12zm9-12v12h2V6h-2z"/></svg></button>
+          <button class="mini-btn toggle" id="repeatBtn" type="button" data-i18n-title="repeat"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg><b class="repeat-one">1</b></button>
+        </div>
+        <div class="bar-progress"><span id="curTime">0:00</span><div class="seek-wrap"><canvas class="spectrum" data-spectrum aria-hidden="true"></canvas><input type="range" class="slider seek" min="0" max="1000" value="0" /></div><span id="durTime">0:00</span></div>
+      </div>
+      <div class="bar-extra">
+        <button class="mini-btn toggle" id="visualizerToggleBtn" type="button" data-i18n-title="visualizer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v-5M8 17V7M12 17v-8M16 17V5M20 17v-6"/></svg></button>
+        <button class="mini-btn toggle" id="queueBtn" type="button" data-i18n-title="queue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h10M17 13v6l5-3z"/></svg></button>
+        <button class="mini-btn" id="muteBtn" type="button" data-i18n-title="volume"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9zM16 9a4 4 0 0 1 0 6"/></svg></button>
+        <input type="range" id="volume" class="slider" min="0" max="1" step="0.01" value="1" data-i18n-title="volume" />
+      </div>
+    </footer>
+
+    <div class="viz-picker is-hidden" id="vizPicker"><h2 data-i18n="visualizer"></h2><div class="viz-grid"><button type="button" class="viz-card" data-style="harmony"><canvas data-spectrum="harmony" aria-hidden="true"></canvas><span>Harmony</span></button><button type="button" class="viz-card" data-style="bounce"><canvas data-spectrum="bounce" aria-hidden="true"></canvas><span>Bounce</span></button><button type="button" class="viz-card" data-style="rise"><canvas data-spectrum="rise" aria-hidden="true"></canvas><span>Rise</span></button><button type="button" class="viz-card" data-style="flow"><canvas data-spectrum="flow" aria-hidden="true"></canvas><span>Flow</span></button></div><button type="button" class="viz-off" id="vizOffBtn">Off</button></div>
+    <aside class="queue-panel is-hidden" id="queuePanel"><h2 data-i18n="queue"></h2><div id="queueList"></div></aside>
+    <div class="context-menu is-hidden" id="contextMenu" role="menu"></div>
+    <div class="toast is-hidden" id="toast" role="status"></div>
+    <div class="modal-backdrop is-hidden" id="dialog"><form class="modal-card small" id="dialogForm">
+      <h2 id="dialogTitle"></h2><input type="text" id="dialogInput" class="setting-select" maxlength="60" />
+      <div class="dialog-actions"><button type="button" class="text-btn" id="dialogCancel" data-i18n="cancel"></button><button type="submit" class="secondary-action-btn" id="dialogOk">OK</button></div>
+    </form></div>
+    <section class="now-playing-view" id="nowPlayingView" aria-hidden="true">
+      <canvas id="ambientCanvas" class="ambient-canvas" aria-hidden="true"></canvas>
+      <div class="np-container">
+        <div class="np-top-bar">
+          <button class="np-back-btn" id="closeNowPlayingBtn" type="button">‹ <span data-i18n="back"></span></button>
+          <span class="np-header-label" data-i18n="now_playing"></span>
+          <span class="np-top-spacer"></span>
+        </div>
+        <div class="np-stage" id="npStage">
+          <div class="np-artwork" id="npArtwork">♪</div>
+          <video id="audioPlayer" playsinline preload="metadata"></video>
+        </div>
+        <div class="np-info-row">
+          <div class="np-titles"><h2 class="np-title" id="npTitle"></h2><p class="np-artist" id="npArtist"></p></div>
+          <button class="np-ghost-btn np-like-btn" id="npLikeBtn" type="button" data-i18n-title="favorite"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+        </div>
+        <div class="np-progress-block">
+          <div class="seek-wrap"><canvas class="spectrum" data-spectrum aria-hidden="true"></canvas><input type="range" class="slider seek" min="0" max="1000" value="0" /></div>
+          <div class="np-times"><span id="npCurrentTime">0:00</span><span id="npDuration">0:00</span></div>
+        </div>
+        <div class="np-main-controls">
+          <button class="np-tool-btn toggle" id="npShuffleBtn" type="button" data-i18n-title="shuffle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+          <button class="np-transport-btn" id="npPrevBtn" type="button" data-i18n-title="previous"><svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
+          <button class="np-play-main-btn" id="npPlayPauseBtn" type="button" data-i18n-title="play"><svg viewBox="0 0 24 24" width="38" height="38" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+          <button class="np-transport-btn" id="npNextBtn" type="button" data-i18n-title="next"><svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true"><path d="M6 18l8.5-6L6 6v12zm9-12v12h2V6h-2z"/></svg></button>
+          <button class="np-tool-btn toggle" id="npRepeatBtn" type="button" data-i18n-title="repeat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg><b class="repeat-one">1</b></button>
+        </div>
+        <div class="np-footer-tools">
+          <button class="np-tool-btn" id="npEqBtn" type="button" data-i18n-title="equalizer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></svg></button>
+          <button class="np-tool-btn" id="npVizBtn" type="button" data-i18n-title="visualizer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 17v-5M8 17V7M12 17v-8M16 17V5M20 17v-6"/></svg></button>
+          <button class="np-lyrics-btn" id="npLyricsBtn" type="button" data-i18n="lyrics"></button>
+          <button class="np-tool-btn" id="npQueueBtn" type="button" data-i18n-title="queue"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h10M17 13v6l5-3z"/></svg></button>
+        </div>
+
+        <!-- Panel funcional de Ecualizador -->
+        <div class="eq-popover is-hidden" id="eqPopover" role="dialog" aria-label="Ecualizador">
+          <div class="eq-header">
+            <span class="eq-title" data-i18n="equalizer">Ecualizador</span>
+            <div class="eq-presets">
+              <button type="button" class="eq-preset-btn is-active" data-preset="flat">Normal</button>
+              <button type="button" class="eq-preset-btn" data-preset="bass">Bass</button>
+              <button type="button" class="eq-preset-btn" data-preset="vocal">Vocal</button>
+              <button type="button" class="eq-preset-btn" data-preset="treble">Treble</button>
+            </div>
+          </div>
+
+          <div class="eq-bands">
+            <label class="eq-band">
+              <span>80 Hz</span>
+              <input type="range" id="eqLow" min="-12" max="12" step="0.5" value="0" />
+              <span class="eq-val" id="eqLowVal">0 dB</span>
+            </label>
+            <label class="eq-band">
+              <span>1 kHz</span>
+              <input type="range" id="eqMid" min="-12" max="12" step="0.5" value="0" />
+              <span class="eq-val" id="eqMidVal">0 dB</span>
+            </label>
+            <label class="eq-band">
+              <span>8 kHz</span>
+              <input type="range" id="eqHigh" min="-12" max="12" step="0.5" value="0" />
+              <span class="eq-val" id="eqHighVal">0 dB</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="np-lyrics is-hidden" id="lyricsPanel">
+        <div class="lyrics-view" id="lyricsView"></div>
+        <div class="lyrics-tools">
+          <select id="motionSelect" aria-label="Movimiento"></select>
+          <button type="button" id="lyricsEarlier">−0.5 s</button>
+          <span id="lyricsShift">0 s</span>
+          <button type="button" id="lyricsLater">+0.5 s</button>
+          <button type="button" id="loadLrcBtn" data-i18n="load_lrc"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modal de Configuración -->
+    <div class="modal-backdrop is-hidden" id="settingsModal" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-header"><h2 data-i18n="settings"></h2><button type="button" class="modal-close-btn" id="closeSettingsBtn">✕</button></div>
+        <label class="setting-group"><span class="setting-label" data-i18n="theme"></span>
+          <select id="themeSelect" class="setting-select"><option value="system" data-i18n="device"></option><option value="light" data-i18n="light"></option><option value="dark" data-i18n="dark"></option><option value="custom" data-i18n="custom"></option></select></label>
+        <div class="custom-theme-box is-hidden" id="customThemeBox"><label class="color-picker-row"><span data-i18n="background"></span><input type="color" id="customBgColor" value="#0c1018" /></label><label class="color-picker-row"><span data-i18n="surface"></span><input type="color" id="customSurfaceColor" value="#171d2b" /></label><label class="color-picker-row"><span data-i18n="accent"></span><input type="color" id="customAccentColor" value="#188cff" /></label></div>
+        <label class="setting-group"><span class="setting-label" data-i18n="language"></span>
+          <select id="languageSelect" class="setting-select"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="zh">中文 (简体)</option><option value="ru">Русский</option><option value="ar">العربية</option><option value="hi">हिन्दी</option></select></label>
+        <div class="setting-group setting-inline"><span class="setting-label" data-i18n="clear_library"></span><button type="button" class="danger-action-btn" id="clearCatalogBtn" data-i18n="clear"></button></div>
+        <div class="about-box"><div class="about-title" data-i18n="about"></div><p class="about-line"><strong>Lark Player</strong> — 0.4.0 (PC beta)</p></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/ambient.js"></script>
+  <script src="js/visualizer.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/tags.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/lyrics.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

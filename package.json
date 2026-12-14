@@ -1,0 +1,32 @@
+{
+  "name": "lark-player-pc",
+  "version": "0.4.0",
+  "description": "Lark Player escritorio para PC",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.larkplayer.desktop",
+    "productName": "Lark Player",
+    "win": {
+      "icon": "assets/app_icon.png",
+      "target": [
+        "portable"
+      ]
+    },
+    "files": [
+      "index.html",
+      "main.js",
+      "preload.js",
+      "css/**",
+      "js/**",
+      "assets/**"
+    ]
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  }
+}

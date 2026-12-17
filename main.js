@@ -1,4 +1,4 @@
-const { app, BrowserWindow } = require("electron");
+const { app, BrowserWindow, ipcMain, shell } = require("electron");
 const path = require("path");
 
 function createWindow() {
@@ -17,10 +17,20 @@ function createWindow() {
     },
   });
 
+  // Los enlaces de "Compartir" se abren en el navegador o el correo del sistema
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^(https:|mailto:)/i.test(url)) shell.openExternal(url);
+    return { action: "deny" };
+  });
+  win.webContents.on("will-navigate", (event) => event.preventDefault());
+
   win.loadFile(path.join(__dirname, "index.html"));
 }
 
 app.whenReady().then(() => {
+  ipcMain.on("reveal", (_event, filePath) => {
+    if (typeof filePath === "string" && path.isAbsolute(filePath)) shell.showItemInFolder(filePath);
+  });
   createWindow();
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

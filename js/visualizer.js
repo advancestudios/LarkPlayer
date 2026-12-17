@@ -139,9 +139,11 @@ function drawBars(ctx, w, h, dpr, caps) {
     g.addColorStop(0, rgba(0.35 + bars[i] * 0.65));
     g.addColorStop(1, rgba(0.18));
     ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.roundRect(x, h - height, width, height, [width / 2, width / 2, 0, 0]);
-    ctx.fill();
+    if (caps) {
+      ctx.beginPath();
+      ctx.roundRect(x, h - height, width, height, [width / 2, width / 2, 0, 0]);
+      ctx.fill();
+    } else ctx.fillRect(Math.round(x), Math.round(h - height), Math.round(width), Math.round(height)); // Rise: puntas cuadradas
     if (caps) {
       ctx.fillStyle = rgba(0.95);
       ctx.fillRect(x, h - Math.max(1.5 * dpr, tops[i] * room) - 4 * dpr, width, 2 * dpr);

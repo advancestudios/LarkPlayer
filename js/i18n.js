@@ -120,3 +120,20 @@ const I18N_VALUES = {
     "थीम", "डिवाइस", "लाइट", "डार्क", "कस्टम", "पृष्ठभूमि", "सतह", "एक्सेंट",
     "भाषा", "लाइब्रेरी साफ़ करें", "साफ़ करें", "जानकारी", "फ़ाइल नहीं मिली"],
 };
+
+// Textos del menú de canción
+I18N_KEYS.push("more", "edit_song", "name", "artist", "change_cover", "remove_cover", "save", "share", "copy_text", "copy_image", "save_image", "show_file", "email", "copied", "speed", "sleep", "off", "end_of_song", "info", "file", "saved", "failed", "edit_note");
+for (const [lang, text] of Object.entries({
+  es: "Más|Editar canción|Nombre|Artista|Cambiar portada|Quitar portada|Guardar|Compartir|Copiar texto|Copiar imagen|Guardar imagen|Ver archivo|Correo|Copiado|Velocidad|Temporizador|Desactivado|Al terminar la canción|Información|Archivo|Cambios guardados|No se pudo completar|Los cambios se guardan en la biblioteca; el archivo original no se modifica.",
+  en: "More|Edit song|Name|Artist|Change cover|Remove cover|Save|Share|Copy text|Copy image|Save image|Show file|Email|Copied|Speed|Sleep timer|Off|End of song|Info|File|Changes saved|Could not complete|Changes are saved in the library; the original file is not modified.",
+  pt: "Mais|Editar música|Nome|Artista|Trocar capa|Remover capa|Salvar|Compartilhar|Copiar texto|Copiar imagem|Salvar imagem|Ver arquivo|E-mail|Copiado|Velocidade|Temporizador|Desativado|Ao terminar a música|Informações|Arquivo|Alterações salvas|Não foi possível concluir|As alterações ficam na biblioteca; o arquivo original não é modificado.",
+  fr: "Plus|Modifier le morceau|Nom|Artiste|Changer la pochette|Retirer la pochette|Enregistrer|Partager|Copier le texte|Copier l'image|Enregistrer l'image|Voir le fichier|E-mail|Copié|Vitesse|Minuterie|Désactivé|À la fin du morceau|Informations|Fichier|Modifications enregistrées|Action impossible|Les modifications restent dans la bibliothèque ; le fichier d'origine n'est pas modifié.",
+  de: "Mehr|Titel bearbeiten|Name|Künstler|Cover ändern|Cover entfernen|Speichern|Teilen|Text kopieren|Bild kopieren|Bild speichern|Datei anzeigen|E-Mail|Kopiert|Geschwindigkeit|Sleeptimer|Aus|Am Ende des Titels|Infos|Datei|Änderungen gespeichert|Nicht möglich|Änderungen bleiben in der Bibliothek; die Originaldatei wird nicht verändert.",
+  it: "Altro|Modifica brano|Nome|Artista|Cambia copertina|Rimuovi copertina|Salva|Condividi|Copia testo|Copia immagine|Salva immagine|Mostra file|E-mail|Copiato|Velocità|Timer di spegnimento|Disattivato|Alla fine del brano|Informazioni|File|Modifiche salvate|Operazione non riuscita|Le modifiche restano nella libreria; il file originale non viene modificato.",
+  ja: "その他|曲を編集|曲名|アーティスト|ジャケットを変更|ジャケットを削除|保存|共有|テキストをコピー|画像をコピー|画像を保存|ファイルを表示|メール|コピーしました|再生速度|スリープタイマー|オフ|曲の終わりで停止|情報|ファイル|変更を保存しました|完了できませんでした|変更はライブラリに保存され、元のファイルは変更されません。",
+  ko: "더보기|노래 편집|이름|아티스트|커버 변경|커버 제거|저장|공유|텍스트 복사|이미지 복사|이미지 저장|파일 보기|이메일|복사됨|재생 속도|취침 타이머|끔|곡이 끝나면|정보|파일|변경 사항 저장됨|완료할 수 없습니다|변경 사항은 라이브러리에 저장되며 원본 파일은 수정되지 않습니다.",
+  zh: "更多|编辑歌曲|名称|艺术家|更换封面|移除封面|保存|分享|复制文字|复制图片|保存图片|显示文件|邮件|已复制|播放速度|定时关闭|关闭|播完当前歌曲|信息|文件|更改已保存|无法完成|更改保存在媒体库中，不会修改原始文件。",
+  ru: "Ещё|Изменить песню|Название|Исполнитель|Сменить обложку|Убрать обложку|Сохранить|Поделиться|Копировать текст|Копировать картинку|Сохранить картинку|Показать файл|Почта|Скопировано|Скорость|Таймер сна|Выкл.|В конце песни|Сведения|Файл|Изменения сохранены|Не удалось выполнить|Изменения хранятся в библиотеке; исходный файл не меняется.",
+  ar: "المزيد|تعديل الأغنية|الاسم|الفنان|تغيير الغلاف|إزالة الغلاف|حفظ|مشاركة|نسخ النص|نسخ الصورة|حفظ الصورة|عرض الملف|البريد|تم النسخ|السرعة|مؤقت النوم|متوقف|عند انتهاء الأغنية|معلومات|الملف|تم حفظ التغييرات|تعذر الإكمال|تُحفظ التغييرات في المكتبة ولا يُعدَّل الملف الأصلي.",
+  hi: "और|गाना संपादित करें|नाम|कलाकार|कवर बदलें|कवर हटाएँ|सहेजें|साझा करें|टेक्स्ट कॉपी करें|चित्र कॉपी करें|चित्र सहेजें|फ़ाइल दिखाएँ|ईमेल|कॉपी हो गया|गति|स्लीप टाइमर|बंद|गाना खत्म होने पर|जानकारी|फ़ाइल|बदलाव सहेजे गए|पूरा नहीं हो सका|बदलाव लाइब्रेरी में सहेजे जाते हैं; मूल फ़ाइल नहीं बदलती।",
+})) I18N_VALUES[lang].push(...text.split("|"));

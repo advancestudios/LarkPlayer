@@ -207,7 +207,8 @@ function render() {
       row.tabIndex = 0;
       const info = el("div", "song-info");
       info.append(el("span", "song-title", g.name), el("span", "song-artist", `${g.count} ${t("tracks")}`));
-      const icon = el("div", "song-cover", view.category === "folders" ? "📁" : "♫");
+      const icon = el("div", "song-cover");
+      icon.append(Icons.make(view.category === "folders" ? "folder" : "playlist", 24));
       icon.style.background = COVERS[hash(g.name) % COVERS.length].gradient;
       row.append(icon, info);
       row.onclick = () => { view.group = g.key; render(); };
@@ -224,12 +225,13 @@ function render() {
       paintCover(cover, track);
       const info = el("div", "song-info");
       info.append(el("span", "song-title", track.title), el("span", "song-artist", track.artist || t("unknown_artist")));
-      const more = el("button", "more-btn", "⋮");
+      const more = el("button", "more-btn");
       more.type = "button";
-      more.onclick = (e) => { e.stopPropagation(); openMenu(track, e.clientX, e.clientY); };
+      more.append(Icons.make("more", 18));
+      more.onclick = (e) => { e.stopPropagation(); Song.listMenu(track, e.clientX, e.clientY); };
       row.append(cover, info, el("span", "song-album", track.album), el("span", "song-duration", formatTime(track.duration)), more);
       row.onclick = () => playFrom(track.id, visibleTracks().map((x) => x.id));
-      row.oncontextmenu = (e) => { e.preventDefault(); openMenu(track, e.clientX, e.clientY); };
+      row.oncontextmenu = (e) => { e.preventDefault(); Song.listMenu(track, e.clientX, e.clientY); };
       row.onkeydown = (e) => e.key === "Enter" && row.click();
       rows.append(row);
     }
@@ -252,37 +254,7 @@ function render() {
   $("playlist").scrollTop = scroll;
 }
 
-/* ---------- Menú y diálogo ---------- */
-function openMenu(track, x, y) {
-  const menu = $("contextMenu");
-  const item = (label, action) => {
-    const b = el("button", "", label);
-    b.type = "button";
-    b.onclick = (e) => { e.stopPropagation(); menu.classList.add("is-hidden"); action(); };
-    return b;
-  };
-  menu.replaceChildren(
-    item(t("play"), () => playFrom(track.id, visibleTracks().map((x) => x.id))),
-    item(t("play_next"), () => enqueue(track.id, true)),
-    item(t("add_queue"), () => enqueue(track.id, false)),
-    item(`${track.liked ? "♥" : "♡"} ${t("favorite")}`, () => toggleLike(track)),
-    ...playlists.map((p) => item(`${t("add_playlist")}: ${p.name}`, () => addToPlaylist(p, track.id))),
-    item(`＋ ${t("new_list")}`, async () => { const p = await createPlaylist(); if (p) addToPlaylist(p, track.id); }),
-  );
-  if (view.category === "playlists") {
-    menu.append(item(t("remove_list"), () => {
-      const p = playlists.find((p) => p.id === view.group);
-      p.ids = p.ids.filter((id) => id !== track.id);
-      persist("playlists", p);
-      render();
-    }));
-  }
-  menu.append(item(t("remove_lib"), () => removeTrack(track)));
-  menu.classList.remove("is-hidden");
-  menu.style.left = `${Math.max(8, Math.min(x, innerWidth - menu.offsetWidth - 8))}px`;
-  menu.style.top = `${Math.max(8, Math.min(y, innerHeight - menu.offsetHeight - 8))}px`;
-}
-
+/* ---------- Diálogo y listas ---------- */
 // Electron no admite window.prompt, así que el diálogo es propio
 function ask(title, { input = false, ok = "OK" } = {}) {
   return new Promise((resolve) => {
@@ -364,7 +336,7 @@ function enqueue(id, next) {
   toast(`✓ ${t("queue")}`);
 }
 
-function play(id) {
+function play(id, direction = 1) {
   const track = byId(id);
   if (!track) return;
   currentId = id;
@@ -373,6 +345,20 @@ function play(id) {
   media.src = track.url;
   media.play().catch(() => {});
 
+  animateTrackChange(direction);
+  showTrack(track);
+  showLyrics();
+  if (track.video) {
+    setLyricsOpen(false);
+    openNowPlaying();
+  }
+
+  render();
+  renderQueue();
+}
+
+// Título, portada, colores y controles del sistema de la canción actual
+function showTrack(track) {
   const artist = track.artist || t("unknown_artist");
   $("trackTitle").textContent = $("npTitle").textContent = track.title;
   $("trackArtist").textContent = $("npArtist").textContent = artist;
@@ -382,20 +368,41 @@ function play(id) {
   paintCover($("npArtwork"), track);
   applyColors(coverTheme(track));
   if (track.coverUrl) colorsFromCover(track);
-  showLyrics();
-  if (track.video) {
-    setLyricsOpen(false);
-    openNowPlaying();
-  }
-
   if ("mediaSession" in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: track.title, artist, album: track.album,
       artwork: track.coverUrl ? [{ src: track.coverUrl }] : [],
     });
   }
-  render();
-  renderQueue();
+}
+
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+// La portada anterior sale hacia un lado y la nueva entra por el otro
+function animateTrackChange(direction) {
+  if (reduceMotion.matches) return;
+  const spring = { duration: 520, easing: "cubic-bezier(.22,1.2,.36,1)" };
+  const art = $("npArtwork");
+  if ($("nowPlayingView").classList.contains("is-open") && art.offsetWidth) {
+    const ghost = art.cloneNode(true);
+    ghost.removeAttribute("id");
+    ghost.classList.add("artwork-ghost");
+    Object.assign(ghost.style, { left: `${art.offsetLeft}px`, top: `${art.offsetTop}px`, width: `${art.offsetWidth}px`, height: `${art.offsetHeight}px` });
+    art.parentNode.append(ghost);
+    ghost.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: `${-55 * direction}% 0`, rotate: `${-6 * direction}deg` }],
+      { duration: 380, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }).onfinish = () => ghost.remove();
+  }
+  art.animate([{ opacity: 0, translate: `${45 * direction}% 0`, rotate: `${5 * direction}deg` }, { opacity: 1, translate: "0 0", rotate: "0deg" }], spring);
+  for (const id of ["npTitle", "npArtist", "trackTitle", "trackArtist", "miniCover"]) {
+    $(id).animate([{ opacity: 0, translate: `${24 * direction}px 0` }, { opacity: 1, translate: "0 0" }], spring);
+  }
+}
+
+function nudge(button, direction) {
+  if (!reduceMotion.matches) {
+    button.querySelector("svg").animate([{ translate: "0" }, { translate: `${7 * direction}px` }, { translate: "0" }],
+      { duration: 340, easing: "cubic-bezier(.34,1.56,.64,1)" });
+  }
 }
 
 function applyColors({ c1, c2, accent, rgb }) {
@@ -452,7 +459,7 @@ function step(direction, automatic = false) {
   let i = queue.indexOf(currentId) + direction;
   if (automatic && i >= queue.length && prefs.repeat !== "all") return;
   i = (i + queue.length) % queue.length;
-  play(queue[i]);
+  play(queue[i], direction);
 }
 
 function stop() {
@@ -502,6 +509,7 @@ function cycleRepeat() {
 function setVolume(value) {
   prefs.volume = Math.max(0, Math.min(1, value));
   muted = false;
+  $("muteBtn").replaceChildren(Icons.make(prefs.volume ? "volume" : "mute", 19));
   setOutputVolume(media, prefs.volume);
   $("volume").value = prefs.volume;
   $("muteBtn").style.opacity = prefs.volume ? 1 : 0.4;
@@ -512,6 +520,7 @@ function toggleMute() {
   muted = !muted;
   setOutputVolume(media, muted ? 0 : prefs.volume);
   $("muteBtn").style.opacity = muted ? 0.4 : 1;
+  $("muteBtn").replaceChildren(Icons.make(muted ? "mute" : "volume", 19));
 }
 
 function updateProgress() {
@@ -573,6 +582,7 @@ function applyLanguage() {
   render();
   showLyrics();
   renderQueue();
+  UI.syncSelects();
 }
 
 const systemLight = matchMedia("(prefers-color-scheme: light)");
@@ -604,15 +614,7 @@ function applyEq() {
 function applyVisualizer() {
   setSpectrumStyle(prefs.vizStyle);
   setSpectrumEnabled(prefs.visualizer);
-  $("visualizerToggleBtn").classList.toggle("is-active", prefs.visualizer);
-  document.querySelectorAll(".viz-card").forEach((c) =>
-    c.classList.toggle("is-active", prefs.visualizer && c.dataset.style === prefs.vizStyle));
-}
-
-function toggleVizPicker(e) {
-  e.stopPropagation();
-  connectAudioVisualizer(media);
-  $("vizPicker").classList.toggle("is-hidden");
+  document.querySelectorAll(".spectrum").forEach((c) => c.classList.toggle("is-off", !prefs.visualizer));
 }
 
 /* ---------- Eventos ---------- */
@@ -637,8 +639,9 @@ const on = (id, event, fn) => $(id).addEventListener(event, fn);
 const click = (ids, fn) => ids.forEach((id) => on(id, "click", fn));
 
 click(["playPauseBtn", "npPlayPauseBtn"], togglePlay);
-click(["prevBtn", "npPrevBtn"], () => step(-1));
-click(["nextBtn", "npNextBtn"], () => step(1));
+click(["prevBtn", "npPrevBtn"], (e) => { nudge(e.currentTarget, -1); step(-1); });
+click(["nextBtn", "npNextBtn"], (e) => { nudge(e.currentTarget, 1); step(1); });
+click(["npMoreBtn"], (e) => { e.stopPropagation(); Song.playerMenu(e.currentTarget); });
 click(["shuffleBtn", "npShuffleBtn"], toggleShuffle);
 click(["repeatBtn", "npRepeatBtn"], cycleRepeat);
 click(["queueBtn", "npQueueBtn"], (e) => { e.stopPropagation(); toggleQueue(); });
@@ -658,14 +661,6 @@ click(["loadLrcBtn"], () => currentId && $("lrcInput").click());
 click(["lyricsEarlier"], () => shiftLyrics(-0.5));
 click(["lyricsLater"], () => shiftLyrics(0.5));
 on("motionSelect", "change", () => { prefs.motion = $("motionSelect").value; Lyrics.setCurve(prefs.motion); save(); });
-click(["visualizerToggleBtn", "npVizBtn"], toggleVizPicker);
-click(["vizOffBtn"], () => { prefs.visualizer = false; save(); applyVisualizer(); });
-document.querySelectorAll(".viz-card").forEach((card) => card.addEventListener("click", () => {
-  prefs.visualizer = true;
-  prefs.vizStyle = card.dataset.style;
-  save(); applyVisualizer();
-}));
-on("vizPicker", "click", (e) => e.stopPropagation());
 click(["deleteListBtn"], async () => {
   const p = playlists.find((p) => p.id === view.group);
   if (!(await ask(`${t("delete_list")}: ${p.name}`))) return;
@@ -729,10 +724,6 @@ on("themeSelect", "change", () => { prefs.theme = $("themeSelect").value; save()
 on("languageSelect", "change", () => { prefs.lang = $("languageSelect").value; save(); applyLanguage(); });
 on("settingsModal", "click", (e) => e.target.id === "settingsModal" && $("settingsModal").classList.add("is-hidden"));
 systemLight.addEventListener("change", applyTheme);
-document.addEventListener("click", () => {
-  $("contextMenu").classList.add("is-hidden");
-  $("vizPicker").classList.add("is-hidden");
-});
 
 // Arrastrar y soltar
 document.addEventListener("dragover", (e) => e.preventDefault());
@@ -741,13 +732,15 @@ document.addEventListener("drop", (e) => { e.preventDefault(); importFiles(e.dat
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     if (!$("dialog").classList.contains("is-hidden")) $("dialogCancel").click();
-    else if (!$("contextMenu").classList.contains("is-hidden")) $("contextMenu").classList.add("is-hidden");
-    else if (!$("vizPicker").classList.contains("is-hidden")) $("vizPicker").classList.add("is-hidden");
+    else if (UI.isOpen()) UI.close();
+    else if (document.querySelector("[data-sheet]:not(.is-hidden)")) document.querySelector("[data-sheet]:not(.is-hidden)").classList.add("is-hidden");
+    else if (!$("eqPopover").classList.contains("is-hidden")) $("eqPopover").classList.add("is-hidden");
     else if (!$("settingsModal").classList.contains("is-hidden")) $("settingsModal").classList.add("is-hidden");
     else if (!$("queuePanel").classList.contains("is-hidden")) toggleQueue();
     else closeNowPlaying();
     return;
   }
+  if (UI.isOpen() || document.querySelector(".modal-backdrop:not(.is-hidden)")) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); closeNowPlaying(); $("searchInput").focus(); return; }
   if (e.target.closest("input, select, textarea, button")) return;
   if (e.code === "Space") { e.preventDefault(); togglePlay(); }
@@ -763,13 +756,13 @@ media.addEventListener("loadedmetadata", updateProgress);
 for (const type of ["play", "pause"]) {
   media.addEventListener(type, () => {
     const playing = !media.paused;
-    const path = playing ? "M6 5h4v14H6zm8 0h4v14h-4z" : "M8 5v14l11-7z";
-    for (const id of ["playPauseBtn", "npPlayPauseBtn"]) $(id).querySelector("path").setAttribute("d", path);
+    for (const id of ["playPauseBtn", "npPlayPauseBtn"]) $(id).classList.toggle("is-playing", playing);
     $("nowPlayingView").classList.toggle("is-playing", playing);
     setAmbientState(playing);
   });
 }
 media.addEventListener("ended", () => {
+  if (Song.stopsAtEnd()) return;
   if (prefs.repeat === "one") { media.currentTime = 0; media.play(); } else step(1, true);
 });
 media.addEventListener("error", () => {
@@ -792,10 +785,14 @@ if ("mediaSession" in navigator) {
   $("languageSelect").value = prefs.lang;
   $("themeSelect").value = prefs.theme;
   ["customBgColor", "customSurfaceColor", "customAccentColor"].forEach((id, i) => ($(id).value = prefs.colors[i]));
+  Icons.hydrate();
+  UI.init();
+  Song.init();
   Lyrics.init($("lyricsView"), media);
   Lyrics.setCurve(prefs.motion);
   $("motionSelect").append(...Object.entries(Lyrics.curves).map(([key, c]) => new Option(c.label, key)));
   $("motionSelect").value = prefs.motion;
+  ["themeSelect", "languageSelect", "motionSelect"].forEach((id) => UI.enhanceSelect($(id)));
   setVolume(prefs.volume);
   applyTheme();
   applyEq();
